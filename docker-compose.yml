@@ -1,0 +1,43 @@
+# Docker Compose 檔案格式的版本
+version: '3.8'
+
+# 定義所有服務
+services:
+  # 為我們的 n8n 服務命名
+  n8n:
+    # 使用官方最新的 n8n 映像檔
+    image: n8nio/n8n:latest
+    # 給容器取一個固定的名字，方便管理
+    container_name: n8n_service
+    # 重啟策略：除非手動停止，否則容器會自動重啟
+    restart: unless-stopped
+
+    # 埠號映射：將您主機的 5678 port 映射到容器的 5678 port
+    # 您可以透過 http://localhost:5678 訪問 n8n
+    ports:
+      - "5678:5678"
+
+    # 環境變數設定 (這是最關鍵的部分)
+    # 使用 env_file 指令來載入 .env 檔案
+    env_file:
+      - ./.env
+      # - WEBHOOK_URL=${WEBHOOK_URL} 
+      # - WEBHOOK_TUNNEL_URL=${WEBHOOK_TUNNEL_URLWEBHOOK_TUNNEL_URL}
+
+      # --- 其他建議設定 ---
+      # 設定 n8n 的時區，使其與台北時間一致
+      # - GENERIC_TIMEZONE=Asia/Taipei
+      # 執行資料保留策略 (可選，但建議)
+      # N8N_EXECUTION_DATA_PRUNE=true
+      # N8N_EXECUTION_DATA_MAX_AGE=30 # 只保留最近 30 天的執行記錄
+
+    # 資料卷掛載：將 n8n 的設定檔和加密金鑰儲存在您的主機上
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - ./files:/files
+
+# 定義資料卷
+volumes:
+  n8n_data:
+    # 使用本地驅動程式
+    driver: local
